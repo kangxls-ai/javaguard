@@ -65,7 +65,8 @@ public final class JarGuard {
         List<Pattern> excludes = patterns(p.getProperty("exclude", ""));
         List<Pattern> keeps = patterns(p.getProperty("keepMembers", ""));
         boolean rename = bool(p, "renamePrivate", false);
-        boolean encrypt = bool(p, "encryptStrings", true);
+        // String decryption adds work at each executed LDC; keep it explicitly opt-in.
+        boolean encrypt = bool(p, "encryptStrings", false);
         boolean stripDebug = bool(p, "stripDebug", true);
         boolean stripSignatures = bool(p, "stripSignatures", false);
         LinkedHashMap<String, byte[]> entries = readJar(input);

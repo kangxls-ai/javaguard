@@ -103,7 +103,7 @@ public final class IntegrationTest {
         Path config = root.resolve("guard.properties");
         String common = "input=input.jar\noutput=protected.jar\nmapping=map.txt\ninclude=demo.Main$*\n"
                 + "exclude=demo.Main$Tag\nkeepMembers=demo.Main$Reflective#calledByName\n";
-        Files.writeString(config, common + "renamePrivate=true\n");
+        Files.writeString(config, common + "renamePrivate=true\nencryptStrings=true\n");
         JarGuard.run(config);
         Path output = root.resolve("protected.jar");
         check(exec(output).equals("FIXTURE_OK"), "protected fixture runs with full JVM verification");
@@ -136,6 +136,21 @@ public final class IntegrationTest {
         Files.writeString(config, "\uFEFFinput=input.jar\noutput=safe.jar\nmapping=safe.txt\ninclude=demo.**\n");
         JarGuard.run(config);
         check(exec(root.resolve("safe.jar")).equals("FIXTURE_OK"), "default keeps reflective members");
+        try (JarFile safe = new JarFile(root.resolve("safe.jar").toFile())) {
+            check(safe.stream().noneMatch(e -> e.getName().startsWith("dev/jarguard/runtime/")), "default injects no runtime decoder");
+        }
+        Files.writeString(config, common.replace("output=protected.jar", "output=fast.jar")
+                .replace("mapping=map.txt", "mapping=fast.txt") + "renamePrivate=true\n");
+        JarGuard.run(config);
+        check(exec(root.resolve("fast.jar")).equals("FIXTURE_OK"), "performance profile preserves behavior");
+        try (JarFile fast = new JarFile(root.resolve("fast.jar").toFile())) {
+            check(fast.stream().noneMatch(e -> e.getName().startsWith("dev/jarguard/runtime/")), "performance profile injects no runtime decoder");
+            ClassNode c = new ClassNode();
+            byte[] bytes = fast.getInputStream(fast.getJarEntry("demo/Main$Secret.class")).readAllBytes();
+            new ClassReader(bytes).accept(c, 0);
+            check(c.methods.stream().noneMatch(m -> m.name.equals("algorithm")), "performance profile still renames private methods");
+            check(new String(bytes, StandardCharsets.ISO_8859_1).contains("license-secret-7c12"), "performance profile leaves literals without decryption overhead");
+        }
         entries.put("META-INF/TEST.SF", "Signature-Version: 1.0\n".getBytes(StandardCharsets.UTF_8));
         jar(root.resolve("signed.jar"), entries);
         String signed = "input=signed.jar\noutput=unsigned.jar\nmapping=unsigned.txt\ninclude=demo.**\n";

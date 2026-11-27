@@ -4,12 +4,14 @@
 
 **适合场景**：将 license 校验和核心算法放在独立普通 JAR 中，在打包 Spring Boot 应用之前处理该 JAR。它还不是经过大量真实项目验证的商业混淆器，不能承诺防破解。
 
+**性能优先的默认行为**：`encryptStrings=false`，不注入解密辅助类或解密调用。对普通方法库，推荐保留公开门面、显式设置 `renamePrivate=true`，并移除调试信息；算法仍按原有指令执行。只有确认可接受额外开销的冷路径才显式启用字符串加密。详见 [性能说明与 JMH 对照](examples/performance/README.md)。
+
 ## 已实现的保护
 
 | 能力 | 行为和边界 |
 |---|---|
 | 包/类选择 | `include`、`exclude` 支持 `*` 和 `**`，未命中类不做字符串和调试信息处理 |
-| 字符串保护 | 对方法中的非空 `LDC String` 使用每处独立随机 AES-128-GCM 密钥和 nonce；随机命名的辅助类负责运行时还原 |
+| 字符串保护 | 可选，默认关闭；对方法中的非空 `LDC String` 使用 AES-128-GCM，运行时还原会增加计算与分配 |
 | 私有成员重命名 | 可选，默认关闭；重写同一输入 JAR 内所有引用，包括 Lambda 方法句柄和内部类引用 |
 | 调试信息处理 | 去除选中类的 SourceFile、SourceDebugExtension、行号、局部变量名和方法参数名 |
 | 兼容性优先 | 保留类名、公开/受保护/包可见成员名称；资源和 SPI 文件保留；不改变类继承关系和分支结构 |
@@ -50,7 +52,7 @@ output=business-protected.jar
 mapping=business.mapping.txt
 include=com.acme.license.**,com.acme.algorithm.**
 exclude=com.acme.license.dto.**,com.acme.license.config.**
-encryptStrings=true
+encryptStrings=false
 stripDebug=true
 renamePrivate=false
 keepMembers=com.acme.license.ReflectionModel#*,com.acme.license.Verifier#loadFromConfig

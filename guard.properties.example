@@ -4,7 +4,8 @@ output=business-protected.jar
 mapping=business.mapping.txt
 include=com.yourcompany.license.**,com.yourcompany.algorithm.**
 exclude=com.yourcompany.license.dto.**
-encryptStrings=true
+# Performance-first: no runtime decoder is added. Enable only for cold code.
+encryptStrings=false
 stripDebug=true
 # Opt in only after auditing reflection / serialization / framework usage.
 renamePrivate=false

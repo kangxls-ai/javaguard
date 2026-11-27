@@ -1,0 +1,12 @@
+# Plain library: public API and class names remain stable for framework callers.
+input=business.jar
+output=business-protected.jar
+mapping=business.mapping.txt
+include=com.acme.core.**,com.acme.license.**
+encryptStrings=false
+stripDebug=true
+# Opt in for audited ordinary methods with no name-based private member access.
+renamePrivate=true
+keepMembers=
+stripSignatures=false
+overwrite=false
