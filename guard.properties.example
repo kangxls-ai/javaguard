@@ -1,0 +1,14 @@
+# UTF-8; paths relative to THIS configuration file. Use / in Windows paths.
+input=business.jar
+output=business-protected.jar
+mapping=business.mapping.txt
+include=com.yourcompany.license.**,com.yourcompany.algorithm.**
+exclude=com.yourcompany.license.dto.**
+encryptStrings=true
+stripDebug=true
+# Opt in only after auditing reflection / serialization / framework usage.
+renamePrivate=false
+# Keep ALL members of these classes, or a particular member (all overloads).
+keepMembers=com.yourcompany.license.ReflectionModel#*,com.yourcompany.license.Verifier#loadFromConfig
+stripSignatures=false
+overwrite=false
