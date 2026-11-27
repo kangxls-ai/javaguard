@@ -1,0 +1,13 @@
+/build/
+/target/
+/lib/
+/*.jar
+/*.mapping.txt
+**/target/
+**/build/
+*.der
+*.license
+*.mapping.txt
+.idea/
+.vscode/
+*.iml
